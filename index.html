@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hành Trang Tương Lai: Rèn Luyện 4 Chỉ Số Vàng (IQ, EQ, DQ, AQ)</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2C3E50',   // Deep Blue/Grey
+                        secondary: '#E67E22', // Muted Orange
+                        neutral: '#F5F5F0',   // Warm Beige Background
+                        accent: '#27AE60',    // Growth Green
+                        card: '#FFFFFF',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Chart Container Styling Rules (Strict Adherence) */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; /* Default height */
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px; /* Tablet/Desktop height */
+            }
+        }
+
+        /* Smooth transitions */
+        .transition-all-300 {
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* Card Hover Effects */
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .active-nav {
+            border-bottom: 3px solid #E67E22;
+            color: #2C3E50;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-neutral text-gray-800 font-sans leading-relaxed selection:bg-secondary selection:text-white">
+
+    <!-- Chosen Palette: Warm Neutrals with Deep Blue & Muted Orange Accents -->
+    <!-- Application Structure Plan: 
+         1. Header/Nav: Sticky navigation for easy access to sections.
+         2. Hero Section: Introduction to the concept of the 4 Qs foundation.
+         3. Interactive Assessment (The Core): A real-time simulator where users input their perceived levels. This immediately visualizes the balance via a Radar Chart and generates personalized advice. This engages the user instantly.
+         4. Deep Dive Matrix: A grid layout detailing each Q (IQ, EQ, DQ, AQ). Clicking expands to show specific training methods and a "Why it matters" chart. This organizes dense text into digestible interactions.
+         5. Training Lab: A filterable list of daily habits based on time availability (5m, 15m, 1h). Action-oriented.
+         6. Comparative Analysis: A bar chart comparing how different career paths prioritize these Qs.
+         7. Conclusion/Footer: Summary and encouragement.
+         
+         Rationale: This structure moves from Self-Reflection (Assessment) -> Understanding (Deep Dive) -> Action (Training Lab). The single-page design encourages a continuous flow of discovery.
+    -->
+    
+    <!-- Visualization & Content Choices:
+         1. Radar Chart (Assessment): Goal: Overview/Balance. Method: Chart.js Radar. Interaction: Sliders update data instantly. Justification: Perfect for showing multi-dimensional skill profiles.
+         2. Bar Chart (Career Impact): Goal: Context. Method: Chart.js Bar. Interaction: Static comparison. Justification: Shows relevance of skills in real world.
+         3. Doughnut Charts (In Detail Cards): Goal: Breakdown. Method: Chart.js Doughnut. Interaction: Hover for details. Justification: Visualizes the components of each Q (e.g., EQ = Self-awareness + Social Skills etc).
+         4. Interactive Cards: Goal: Information density management. Method: HTML/JS. Interaction: Click to expand/filter. Justification: Keeps UI clean while holding detailed training content.
+         
+         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-sm border-b border-gray-200">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <div class="flex justify-between items-center h-16">
+                <div class="text-xl font-bold text-primary flex items-center gap-2">
+                    <span class="text-3xl">✦</span> 4Q FutureReady
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm uppercase tracking-wide">
+                    <button onclick="scrollToSection('hero')" class="nav-btn hover:text-secondary transition-colors">Trang Chủ</button>
+                    <button onclick="scrollToSection('assessment')" class="nav-btn hover:text-secondary transition-colors">Đánh Giá</button>
+                    <button onclick="scrollToSection('deep-dive')" class="nav-btn hover:text-secondary transition-colors">Kiến Thức</button>
+                    <button onclick="scrollToSection('training')" class="nav-btn hover:text-secondary transition-colors">Luyện Tập</button>
+                </div>
+                <!-- Mobile Menu Button (Simple implementation) -->
+                <button class="md:hidden text-2xl text-primary" onclick="toggleMobileMenu()">☰</button>
+            </div>
+            <!-- Mobile Menu Dropdown -->
+            <div id="mobile-menu" class="hidden md:hidden pb-4 bg-white border-t">
+                <button onclick="scrollToSection('hero')" class="block w-full text-left px-4 py-2 hover:bg-gray-50">Trang Chủ</button>
+                <button onclick="scrollToSection('assessment')" class="block w-full text-left px-4 py-2 hover:bg-gray-50">Đánh Giá</button>
+                <button onclick="scrollToSection('deep-dive')" class="block w-full text-left px-4 py-2 hover:bg-gray-50">Kiến Thức</button>
+                <button onclick="scrollToSection('training')" class="block w-full text-left px-4 py-2 hover:bg-gray-50">Luyện Tập</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="container mx-auto px-4 max-w-6xl py-8 space-y-20">
+
+        <!-- Hero Section -->
+        <section id="hero" class="text-center space-y-6 pt-10">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-primary leading-tight">
+                Nâng Tầm Bản Thân Với <span class="text-secondary">4 Chỉ Số Vàng</span>
+            </h1>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+                Trong kỷ nguyên số và biến động không ngừng, chỉ thông minh (IQ) là chưa đủ. 
+                Sự kết hợp giữa <strong>IQ, EQ, DQ, và AQ</strong> mới là chìa khóa mở cánh cửa thành công bền vững.
+                Khám phá bản thân và xây dựng lộ trình rèn luyện ngay hôm nay.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4 mt-6">
+                <button onclick="scrollToSection('assessment')" class="px-8 py-3 bg-secondary text-white font-bold rounded-full shadow-lg hover:bg-orange-600 transition-all hover:scale-105">
+                    Bắt Đầu Đánh Giá
+                </button>
+                <button onclick="scrollToSection('deep-dive')" class="px-8 py-3 bg-white text-primary border border-gray-300 font-bold rounded-full shadow hover:bg-gray-50 transition-all">
+                    Tìm Hiểu Chi Tiết
+                </button>
+            </div>
+            
+            <!-- Quick Stats/Intro Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12 text-left">
+                <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div class="text-secondary font-bold text-xl mb-1">IQ</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-wider">Intelligence Quotient</div>
+                    <p class="text-sm mt-2 text-gray-700">Tư duy logic & giải quyết vấn đề.</p>
+                </div>
+                <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div class="text-blue-500 font-bold text-xl mb-1">EQ</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-wider">Emotional Quotient</div>
+                    <p class="text-sm mt-2 text-gray-700">Thấu cảm & quản lý cảm xúc.</p>
+                </div>
+                <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div class="text-purple-500 font-bold text-xl mb-1">DQ</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-wider">Digital Quotient</div>
+                    <p class="text-sm mt-2 text-gray-700">Năng lực số & an toàn mạng.</p>
+                </div>
+                <div class="p-4 bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div class="text-red-500 font-bold text-xl mb-1">AQ</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-wider">Adversity Quotient</div>
+                    <p class="text-sm mt-2 text-gray-700">Bản lĩnh vượt khó & thích nghi.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Assessment Section -->
+        <section id="assessment" class="bg-white rounded-2xl shadow-xl p-6 md:p-10 border-t-4 border-secondary">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-primary mb-3">Mô Phỏng Hồ Sơ Năng Lực Của Bạn</h2>
+                <p class="text-gray-600">
+                    Hãy tự đánh giá mức độ hiện tại của bạn trên thang điểm 1-10. Biểu đồ sẽ thay đổi theo thời gian thực để phản ánh sự cân bằng năng lực của bạn.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <!-- Controls -->
+                <div class="space-y-6">
+                    <div class="bg-gray-50 p-6 rounded-xl space-y-4">
+                        <!-- IQ Control -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="font-bold text-gray-700">IQ - Tư duy Logic</label>
+                                <span id="val-iq" class="font-bold text-secondary">5</span>
+                            </div>
+                            <input type="range" min="1" max="10" value="5" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer accent-secondary" oninput="updateChart(this.value, 'iq')">
+                            <p class="text-xs text-gray-500 mt-1">Khả năng học hỏi, xử lý thông tin và tư duy phản biện.</p>
+                        </div>
+
+                        <!-- EQ Control -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="font-bold text-gray-700">EQ - Trí tuệ Cảm xúc</label>
+                                <span id="val-eq" class="font-bold text-blue-500">5</span>
+                            </div>
+                            <input type="range" min="1" max="10" value="5" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer accent-blue-500" oninput="updateChart(this.value, 'eq')">
+                            <p class="text-xs text-gray-500 mt-1">Khả năng nhận biết, kiểm soát cảm xúc của mình và người khác.</p>
+                        </div>
+
+                        <!-- DQ Control -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="font-bold text-gray-700">DQ - Năng lực Số</label>
+                                <span id="val-dq" class="font-bold text-purple-500">5</span>
+                            </div>
+                            <input type="range" min="1" max="10" value="5" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer accent-purple-500" oninput="updateChart(this.value, 'dq')">
+                            <p class="text-xs text-gray-500 mt-1">Sử dụng công nghệ hiệu quả, an toàn và có đạo đức.</p>
+                        </div>
+
+                        <!-- AQ Control -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="font-bold text-gray-700">AQ - Chỉ số Vượt khó</label>
+                                <span id="val-aq" class="font-bold text-red-500">5</span>
+                            </div>
+                            <input type="range" min="1" max="10" value="5" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer accent-red-500" oninput="updateChart(this.value, 'aq')">
+                            <p class="text-xs text-gray-500 mt-1">Khả năng đối mặt nghịch cảnh và biến thách thức thành cơ hội.</p>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Feedback Box -->
+                    <div id="feedback-box" class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-md transition-all-300">
+                        <h4 class="font-bold text-blue-800 mb-2">Nhận định sơ bộ:</h4>
+                        <p id="feedback-text" class="text-sm text-blue-700">Hãy điều chỉnh các thanh trượt để xem phân tích...</p>
+                    </div>
+                </div>
+
+                <!-- Chart Container -->
+                <div class="flex flex-col items-center justify-center">
+                    <div class="chart-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-4 italic">Biểu đồ Radar giúp hình dung sự cân bằng đa diện.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Deep Dive Section -->
+        <section id="deep-dive" class="space-y-8">
+            <div class="text-center max-w-2xl mx-auto">
+                <h2 class="text-3xl font-bold text-primary">Giải Mã 4 Trụ Cột Thành Công</h2>
+                <p class="text-gray-600 mt-2">
+                    Hiểu sâu về bản chất của từng chỉ số để có phương pháp rèn luyện đúng đắn. Nhấn vào từng thẻ để khám phá chi tiết.
+                </p>
+            </div>
+
+            <!-- Tab Buttons -->
+            <div class="flex flex-wrap justify-center gap-2 mb-6">
+                <button onclick="switchTab('iq')" class="tab-btn px-6 py-2 rounded-full font-bold border transition-colors bg-secondary text-white border-secondary" data-tab="iq">IQ - Trí Tuệ</button>
+                <button onclick="switchTab('eq')" class="tab-btn px-6 py-2 rounded-full font-bold border transition-colors bg-white text-gray-600 hover:bg-gray-100" data-tab="eq">EQ - Cảm Xúc</button>
+                <button onclick="switchTab('dq')" class="tab-btn px-6 py-2 rounded-full font-bold border transition-colors bg-white text-gray-600 hover:bg-gray-100" data-tab="dq">DQ - Kỹ Thuật Số</button>
+                <button onclick="switchTab('aq')" class="tab-btn px-6 py-2 rounded-full font-bold border transition-colors bg-white text-gray-600 hover:bg-gray-100" data-tab="aq">AQ - Vượt Khó</button>
+            </div>
+
+            <!-- Content Area for Tabs -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 min-h-[400px]">
+                
+                <!-- IQ Content -->
+                <div id="tab-iq" class="tab-content block animate-fade-in">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-2xl font-bold text-secondary mb-4">IQ: Intelligence Quotient</h3>
+                            <p class="text-gray-700 mb-4">
+                                IQ không chỉ là điểm số trong các bài kiểm tra. Trong thế giới hiện đại, IQ thể hiện khả năng <strong>tư duy phản biện</strong>, <strong>xử lý thông tin phức tạp</strong> và <strong>học tập suốt đời</strong>.
+                            </p>
+                            <h4 class="font-bold text-primary mt-6 mb-2">Phương Pháp Rèn Luyện Hiệu Quả:</h4>
+                            <ul class="space-y-2">
+                                <li class="flex items-start"><span class="text-secondary mr-2">✓</span> <strong>Deep Work:</strong> Tập trung sâu trong 60-90 phút không xao nhãng.</li>
+                                <li class="flex items-start"><span class="text-secondary mr-2">✓</span> <strong>Đa dạng hóa kiến thức:</strong> Học một ngôn ngữ mới hoặc nhạc cụ mới để kích hoạt các vùng não mới.</li>
+                                <li class="flex items-start"><span class="text-secondary mr-2">✓</span> <strong>Tư duy phản biện:</strong> Luôn đặt câu hỏi "Tại sao?" và tìm kiếm góc nhìn trái chiều.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-gray-50 rounded-xl p-4 flex flex-col items-center justify-center">
+                             <h4 class="font-bold text-gray-600 mb-4 text-center">Tác Động Của Các Hoạt Động Lên IQ</h4>
+                             <div class="chart-container" style="height: 250px;">
+                                 <canvas id="iqBarChart"></canvas>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EQ Content -->
+                <div id="tab-eq" class="tab-content hidden animate-fade-in">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-2xl font-bold text-blue-600 mb-4">EQ: Emotional Quotient</h3>
+                            <p class="text-gray-700 mb-4">
+                                EQ là khả năng nhận diện, hiểu và quản lý cảm xúc của chính mình cũng như thấu cảm với người khác. EQ quyết định <strong>chất lượng các mối quan hệ</strong> và <strong>khả năng lãnh đạo</strong>.
+                            </p>
+                            <h4 class="font-bold text-primary mt-6 mb-2">Bài Tập Nâng Cao EQ:</h4>
+                            <ul class="space-y-2">
+                                <li class="flex items-start"><span class="text-blue-500 mr-2">✓</span> <strong>Nhật ký cảm xúc:</strong> Ghi lại cảm xúc mỗi ngày để nhận diện "điểm kích hoạt" (triggers).</li>
+                                <li class="flex items-start"><span class="text-blue-500 mr-2">✓</span> <strong>Lắng nghe chủ động:</strong> Nghe để hiểu, không phải nghe để đáp trả.</li>
+                                <li class="flex items-start"><span class="text-blue-500 mr-2">✓</span> <strong>Tập đặt mình vào vị trí người khác:</strong> Trước khi phán xét, hãy tự hỏi "Tại sao họ hành động như vậy?".</li>
+                            </ul>
+                        </div>
+                        <div class="bg-gray-50 rounded-xl p-4 flex flex-col items-center justify-center">
+                            <h4 class="font-bold text-gray-600 mb-4 text-center">4 Cấu Phần Của EQ</h4>
+                            <div class="chart-container" style="height: 250px;">
+                                <canvas id="eqDoughnutChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DQ Content -->
+                <div id="tab-dq" class="tab-content hidden animate-fade-in">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-2xl font-bold text-purple-600 mb-4">DQ: Digital Quotient</h3>
+                            <p class="text-gray-700 mb-4">
+                                DQ là tổng hợp các năng lực xã hội, cảm xúc và nhận thức cần thiết để tồn tại trong kỷ nguyên số. Nó bao gồm từ việc <strong>sử dụng công cụ</strong> đến <strong>đạo đức số</strong> và <strong>an toàn thông tin</strong>.
+                            </p>
+                            <div class="grid grid-cols-2 gap-4 mt-4">
+                                <div class="bg-purple-50 p-3 rounded-lg border border-purple-100">
+                                    <strong class="block text-purple-700">Công dân số</strong>
+                                    <span class="text-xs text-gray-600">Sử dụng công nghệ có trách nhiệm và đạo đức.</span>
+                                </div>
+                                <div class="bg-purple-50 p-3 rounded-lg border border-purple-100">
+                                    <strong class="block text-purple-700">Sáng tạo số</strong>
+                                    <span class="text-xs text-gray-600">Tạo ra nội dung, không chỉ tiêu thụ.</span>
+                                </div>
+                                <div class="bg-purple-50 p-3 rounded-lg border border-purple-100">
+                                    <strong class="block text-purple-700">An toàn số</strong>
+                                    <span class="text-xs text-gray-600">Quản lý rủi ro, bảo mật thông tin cá nhân.</span>
+                                </div>
+                                <div class="bg-purple-50 p-3 rounded-lg border border-purple-100">
+                                    <strong class="block text-purple-700">Thấu cảm số</strong>
+                                    <span class="text-xs text-gray-600">Nhạy cảm với cảm xúc qua màn hình.</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 rounded-xl p-4 flex flex-col justify-center">
+                             <h4 class="font-bold text-gray-600 mb-4 text-center">Tháp Năng Lực DQ</h4>
+                             <!-- HTML Viz for DQ Hierarchy -->
+                             <div class="flex flex-col gap-2 w-full max-w-xs mx-auto text-center text-white text-sm font-bold">
+                                 <div class="bg-purple-800 p-2 rounded shadow hover:scale-105 transition-transform cursor-default" title="Khả năng dẫn dắt đổi mới">Cấp 3: Năng Lực Chuyển Đổi Số</div>
+                                 <div class="bg-purple-600 p-3 rounded shadow hover:scale-105 transition-transform cursor-default" title="Tạo ra giá trị mới">Cấp 2: Năng Lực Sáng Tạo Số</div>
+                                 <div class="bg-purple-400 p-4 rounded shadow hover:scale-105 transition-transform cursor-default" title="Kỹ năng cơ bản">Cấp 1: Công Dân Số</div>
+                             </div>
+                             <p class="text-xs text-center mt-4 text-gray-500">Mức độ phát triển từ người dùng cơ bản đến người kiến tạo.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AQ Content -->
+                <div id="tab-aq" class="tab-content hidden animate-fade-in">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-2xl font-bold text-red-600 mb-4">AQ: Adversity Quotient</h3>
+                            <p class="text-gray-700 mb-4">
+                                AQ đo lường khả năng đối diện với nghịch cảnh. Người có AQ cao không chỉ chịu đựng khó khăn mà còn biến nó thành bàn đạp để vươn lên. Đây là yếu tố dự báo thành công bền vững nhất.
+                            </p>
+                            <h4 class="font-bold text-primary mt-6 mb-2">Công Thức CORE Của AQ:</h4>
+                            <div class="space-y-3">
+                                <div class="flex items-center p-2 bg-red-50 rounded border-l-4 border-red-500">
+                                    <strong class="w-16 text-red-700">C</strong>
+                                    <span class="text-sm">Control (Kiểm soát): Bạn có thể kiểm soát bao nhiêu phần của tình huống?</span>
+                                </div>
+                                <div class="flex items-center p-2 bg-red-50 rounded border-l-4 border-red-500">
+                                    <strong class="w-16 text-red-700">O</strong>
+                                    <span class="text-sm">Ownership (Sở hữu): Bạn chịu trách nhiệm gì để cải thiện tình hình?</span>
+                                </div>
+                                <div class="flex items-center p-2 bg-red-50 rounded border-l-4 border-red-500">
+                                    <strong class="w-16 text-red-700">R</strong>
+                                    <span class="text-sm">Reach (Phạm vi): Vấn đề này ảnh hưởng đến các lĩnh vực khác không?</span>
+                                </div>
+                                <div class="flex items-center p-2 bg-red-50 rounded border-l-4 border-red-500">
+                                    <strong class="w-16 text-red-700">E</strong>
+                                    <span class="text-sm">Endurance (Thời gian): Vấn đề này sẽ kéo dài bao lâu?</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 rounded-xl p-4 flex flex-col items-center justify-center">
+                            <h4 class="font-bold text-gray-600 mb-4 text-center">AQ & Xác Suất Thành Công</h4>
+                            <div class="chart-container" style="height: 250px;">
+                                <canvas id="aqScatterChart"></canvas>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-2 text-center">Dữ liệu mô phỏng mối tương quan giữa AQ và hiệu suất công việc.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Training Lab Section -->
+        <section id="training" class="space-y-8 pb-12">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end border-b pb-4 border-gray-200 gap-4">
+                <div class="mb-4 md:mb-0">
+                    <h2 class="text-3xl font-bold text-primary">Thư Viện Bài Tập Thực Hành</h2>
+                    <p class="text-gray-600 mt-2">Chọn mục tiêu và quỹ thời gian để nhận bài tập phù hợp nhất.</p>
+                </div>
+                
+                <!-- Filters Nâng Cấp -->
+                <div class="flex flex-col gap-3 items-start md:items-end w-full md:w-auto">
+                    <!-- Filter by Type -->
+                    <div class="flex flex-wrap gap-2">
+                        <span class="text-sm text-gray-500 py-1 mr-1 hidden md:block font-medium">Trọng tâm:</span>
+                        <button onclick="filterByType('all')" class="filter-type-btn px-4 py-1 rounded-md text-sm font-medium bg-primary text-white shadow transition-colors" data-type="all">Tất cả</button>
+                        <button onclick="filterByType('AQ')" class="filter-type-btn px-4 py-1 rounded-md text-sm font-medium bg-gray-100 text-gray-600 hover:text-red-600 transition-colors" data-type="AQ">AQ (Vượt khó)</button>
+                        <button onclick="filterByType('EQ')" class="filter-type-btn px-4 py-1 rounded-md text-sm font-medium bg-gray-100 text-gray-600 hover:text-blue-600 transition-colors" data-type="EQ">EQ (Cảm xúc)</button>
+                        <button onclick="filterByType('IQ')" class="filter-type-btn px-4 py-1 rounded-md text-sm font-medium bg-gray-100 text-gray-600 hover:text-secondary transition-colors" data-type="IQ">IQ (Tư duy)</button>
+                    </div>
+                    <!-- Filter by Time -->
+                    <div class="flex flex-wrap gap-2">
+                        <span class="text-sm text-gray-500 py-1 mr-1 hidden md:block font-medium">Thời gian:</span>
+                        <button onclick="filterByTime('all')" class="filter-time-btn px-4 py-1 rounded-md text-sm font-medium bg-primary text-white shadow transition-colors" data-time="all">Bất kỳ</button>
+                        <button onclick="filterByTime('5min')" class="filter-time-btn px-4 py-1 rounded-md text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors" data-time="5min">5 Phút</button>
+                        <button onclick="filterByTime('30min')" class="filter-time-btn px-4 py-1 rounded-md text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors" data-time="30min">30 Phút</button>
+                        <button onclick="filterByTime('daily')" class="filter-time-btn px-4 py-1 rounded-md text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors" data-time="daily">Thói quen</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Training Cards Grid -->
+            <div id="training-grid" class="grid md:grid-cols-3 gap-6">
+                <!-- Cards will be injected by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-12 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <h3 class="text-2xl font-bold mb-4">4Q FutureReady</h3>
+            <p class="text-gray-400 max-w-xl mx-auto mb-8">
+                "Thành công không phải là đích đến, mà là quá trình liên tục nâng cấp phiên bản tốt nhất của chính mình thông qua IQ, EQ, DQ và AQ."
+            </p>
+            <div class="text-sm text-gray-500">
+                © 2024 Interactive Learning Hub. Design for Educational Purpose.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // State Management
+        const state = {
+            iq: 5,
+            eq: 5,
+            dq: 5,
+            aq: 5,
+            activeTab: 'iq',
+            currentTypeFilter: 'all',
+            currentTimeFilter: 'all'
+        };
+
+        // Training Data (Đã bổ sung và tập trung AQ, EQ)
+        const trainingData = [
+            // --- BÀI TẬP AQ (VƯỢT KHÓ) ---
+            { id: 101, type: 'AQ', time: '5min', title: 'Quy Tắc 5 Phút Cảm Xúc', desc: 'Khi hệ thống lỗi hoặc dự án gặp sự cố bất ngờ: Cho phép bản thân bực tức/thất vọng đúng 5 phút. Sau đó gạt đi và chuyển sang chế độ "Giải quyết vấn đề".', color: 'border-red-500', icon: '⏱️' },
+            { id: 102, type: 'AQ', time: '30min', title: 'Phân Tích Vòng Tròn Kiểm Soát', desc: 'Viết ra giấy những khó khăn hiện tại. Khoanh tròn những thứ BẠN CÓ THỂ KIỂM SOÁT (VD: quy trình code, thái độ của bạn) và gạch bỏ những thứ NGOÀI KIỂM SOÁT (VD: thời tiết, quyết định của sếp).', color: 'border-red-500', icon: '🎯' },
+            { id: 103, type: 'AQ', time: 'daily', title: 'Tái Cấu Trúc Ngôn Từ (Reframing)', desc: 'Thay vì nói "Lỗi này nặng quá không sửa nổi", hãy tập thói quen nói "Đây là một bài toán hóc búa cần chia nhỏ ra để giải quyết". Ngôn từ định hình tư duy.', color: 'border-red-500', icon: '🗣️' },
+            { id: 104, type: 'AQ', time: 'daily', title: 'Tắm Nước Lạnh Đánh Thức Phản Xạ', desc: 'Kết thúc việc tắm buổi sáng bằng 30-60 giây nước lạnh. Việc chủ động đưa cơ thể vào trạng thái "không thoải mái" sẽ rèn luyện khả năng chịu đựng áp lực của hệ thần kinh.', color: 'border-red-500', icon: '🚿' },
+            
+            // --- BÀI TẬP EQ (CẢM XÚC) ---
+            { id: 201, type: 'EQ', time: '5min', title: 'Kỹ Thuật Hít Thở 4-7-8', desc: 'Trước một cuộc họp căng thẳng hoặc khi chuẩn bị test hệ thống quan trọng: Hít vào 4 giây, giữ hơi 7 giây, thở ra từ từ 8 giây. Giúp hạ nhịp tim và giữ cái đầu lạnh.', color: 'border-blue-500', icon: '🫁' },
+            { id: 202, type: 'EQ', time: '30min', title: 'Bản Đồ Ngòi Nổ (Trigger Mapping)', desc: 'Dành nửa giờ liệt kê 3 điều đồng nghiệp/khách hàng làm khiến bạn dễ nổi cáu nhất (VD: trễ deadline, nói không rõ ràng). Chuẩn bị sẵn kịch bản phản hồi lịch sự thay vì phản ứng bản năng.', color: 'border-blue-500', icon: '🗺️' },
+            { id: 203, type: 'EQ', time: 'daily', title: 'Lắng Nghe Không Gián Đoạn', desc: 'Khi thảo luận kỹ thuật, hãy lắng nghe trọn vẹn ý của đối phương. Tuyệt đối KHÔNG ngắt lời và KHÔNG nhẩm sẵn câu trả lời trong đầu khi họ đang nói.', color: 'border-blue-500', icon: '👂' },
+            { id: 204, type: 'EQ', time: 'daily', title: 'Ghi Nhận Nỗ Lực Ẩn', desc: 'Mỗi ngày tìm và cảm ơn chân thành một người vì một công việc thầm lặng họ đã làm (VD: cảm ơn người vẽ bản vẽ CAD, người setup server). Xây dựng mối quan hệ bền vững.', color: 'border-blue-500', icon: '🤝' },
+
+            // --- BÀI TẬP IQ & DQ (CÂN BẰNG) ---
+            { id: 301, type: 'IQ', time: '30min', title: 'Tư Duy Hệ Thống (System Thinking)', desc: 'Chọn 3 quy trình/hệ thống dường như không liên quan trong công việc và thử vẽ sơ đồ mũi tên tìm ra điểm tác động chéo giữa chúng.', color: 'border-secondary', icon: '🧩' },
+            { id: 302, type: 'IQ', time: '5min', title: 'Tư Duy Ngược (Inversion)', desc: 'Thay vì hỏi "Làm sao để hệ thống này chạy ổn định?", hãy hỏi "Làm cách nào để đánh sập hệ thống này nhanh nhất?". Rất tốt để tìm ra lỗ hổng.', color: 'border-secondary', icon: '🔄' },
+            { id: 401, type: 'DQ', time: '5min', title: 'Cai Nghiện Thông Báo', desc: 'Tắt toàn bộ thông báo (notification) của các nhóm chat không khẩn cấp trong giờ làm việc Deep Work để bảo vệ sự tập trung.', color: 'border-purple-500', icon: '🔕' }
+        ];
+
+        // --- Core Interactions ---
+
+        // Scroll Logic
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                const headerOffset = 80;
+                const elementPosition = el.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+            }
+            // Close mobile menu if open
+            const menu = document.getElementById('mobile-menu');
+            if(!menu.classList.contains('hidden')) toggleMobileMenu();
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            // Update State
+            state.activeTab = tabId;
+
+            // Update UI Buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if(btn.dataset.tab === tabId) {
+                    // Active Styles
+                    if(tabId === 'iq') btn.className = 'tab-btn px-6 py-2 rounded-full font-bold border transition-colors bg-secondary text-white border-secondary';
+                    if(tabId === 'eq') btn.className = 'tab-btn px-6 py-2 rounded-full font-bold border transition-colors bg-blue-500 text-white border-blue-500';
+                    if(tabId === 'dq') btn.className = 'tab-btn px-6 py-2 rounded-full font-bold border transition-colors bg-purple-500 text-white border-purple-500';
+                    if(tabId === 'aq') btn.className = 'tab-btn px-6 py-2 rounded-full font-bold border transition-colors bg-red-500 text-white border-red-500';
+                } else {
+                    // Inactive Styles
+                    btn.className = 'tab-btn px-6 py-2 rounded-full font-bold border transition-colors bg-white text-gray-600 hover:bg-gray-100';
+                }
+            });
+
+            // Show/Hide Content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Trigger Chart Resize (fix for Chart.js in tabs)
+            if(tabId === 'iq' && window.iqChart) window.iqChart.resize();
+            if(tabId === 'eq' && window.eqChart) window.eqChart.resize();
+            if(tabId === 'aq' && window.aqChart) window.aqChart.resize();
+        }
+
+        // Update Radar Chart & Feedback
+        function updateChart(val, type) {
+            state[type] = parseInt(val);
+            document.getElementById(`val-${type}`).innerText = val;
+            
+            // Update Chart Data
+            window.radarChart.data.datasets[0].data = [state.iq, state.eq, state.dq, state.aq];
+            window.radarChart.update();
+
+            // Update Feedback
+            updateFeedback();
+        }
+
+        function updateFeedback() {
+            const box = document.getElementById('feedback-box');
+            const txt = document.getElementById('feedback-text');
+            const avg = (state.iq + state.eq + state.dq + state.aq) / 4;
+            
+            let message = "";
+            let colorClass = "bg-blue-50 border-blue-500 text-blue-700";
+
+            // Determine lowest score to give advice
+            const scores = { IQ: state.iq, EQ: state.eq, DQ: state.dq, AQ: state.aq };
+            const lowest = Object.keys(scores).reduce((a, b) => scores[a] < scores[b] ? a : b);
+
+            if (avg >= 8) {
+                message = "Tuyệt vời! Bạn có nền tảng rất vững chắc. Hãy tập trung duy trì và cố vấn cho người khác.";
+                colorClass = "bg-green-50 border-green-500 text-green-700";
+            } else if (avg >= 5) {
+                message = `Khá cân bằng. Tuy nhiên, chỉ số <strong>${lowest}</strong> của bạn đang thấp nhất. Hãy ưu tiên các bài tập ${lowest} trong phần Luyện Tập bên dưới.`;
+                colorClass = "bg-blue-50 border-blue-500 text-blue-800";
+            } else {
+                message = "Cần nỗ lực nhiều hơn. Đừng nản lòng, hãy bắt đầu từ những thói quen nhỏ (5 phút) mỗi ngày để cải thiện dần.";
+                colorClass = "bg-yellow-50 border-yellow-500 text-yellow-800";
+            }
+
+            box.className = `p-4 rounded-r-md border-l-4 transition-all-300 ${colorClass}`;
+            txt.innerHTML = message;
+        }
+
+        // --- New Dual-Filter Logic ---
+        function renderTrainingGrid() {
+            const grid = document.getElementById('training-grid');
+            grid.innerHTML = '';
+
+            const filtered = trainingData.filter(item => {
+                const matchType = state.currentTypeFilter === 'all' || item.type === state.currentTypeFilter;
+                const matchTime = state.currentTimeFilter === 'all' || item.time === state.currentTimeFilter;
+                return matchType && matchTime;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-3 text-center py-8 text-gray-500 italic">Không tìm thấy bài tập nào phù hợp với bộ lọc hiện tại. Hãy thử điều chỉnh lại!</div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const timeLabel = item.time === 'daily' ? 'Hàng ngày' : item.time === '5min' ? '5 Phút' : '30 Phút';
+                
+                const card = document.createElement('div');
+                card.className = `bg-white p-6 rounded-xl shadow-sm border-t-4 ${item.color} hover-lift transition-all h-full flex flex-col`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="font-bold text-gray-500 text-xs tracking-wider flex items-center gap-1">
+                            ${item.type}
+                        </span>
+                        <span class="text-xs bg-gray-100 px-2 py-1 rounded-full text-gray-600 font-medium">${timeLabel}</span>
+                    </div>
+                    <h4 class="font-bold text-lg text-primary mb-3 leading-tight flex items-start gap-2">
+                        <span class="text-xl">${item.icon}</span> ${item.title}
+                    </h4>
+                    <p class="text-sm text-gray-600 flex-grow leading-relaxed">${item.desc}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterByType(type) {
+            state.currentTypeFilter = type;
+            
+            // Update Type Buttons UI
+            document.querySelectorAll('.filter-type-btn').forEach(btn => {
+                if(btn.dataset.type === type) {
+                    btn.className = 'filter-type-btn px-4 py-1 rounded-md text-sm font-medium bg-primary text-white shadow transition-colors';
+                } else {
+                    let hoverColor = 'hover:text-gray-900';
+                    if(btn.dataset.type === 'AQ') hoverColor = 'hover:text-red-600';
+                    if(btn.dataset.type === 'EQ') hoverColor = 'hover:text-blue-600';
+                    if(btn.dataset.type === 'IQ') hoverColor = 'hover:text-secondary';
+                    if(btn.dataset.type === 'DQ') hoverColor = 'hover:text-purple-600';
+                    btn.className = `filter-type-btn px-4 py-1 rounded-md text-sm font-medium bg-gray-100 text-gray-600 ${hoverColor} transition-colors`;
+                }
+            });
+
+            renderTrainingGrid();
+        }
+
+        function filterByTime(time) {
+            state.currentTimeFilter = time;
+            
+            // Update Time Buttons UI
+            document.querySelectorAll('.filter-time-btn').forEach(btn => {
+                if(btn.dataset.time === time) {
+                    btn.className = 'filter-time-btn px-4 py-1 rounded-md text-sm font-medium bg-primary text-white shadow transition-colors';
+                } else {
+                    btn.className = 'filter-time-btn px-4 py-1 rounded-md text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors';
+                }
+            });
+
+            renderTrainingGrid();
+        }
+
+        // --- Chart Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Radar Chart (Assessment)
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            window.radarChart = new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['IQ (Tư duy)', 'EQ (Cảm xúc)', 'DQ (Số hóa)', 'AQ (Vượt khó)'],
+                    datasets: [{
+                        label: 'Hồ sơ năng lực của bạn',
+                        data: [5, 5, 5, 5],
+                        backgroundColor: 'rgba(230, 126, 34, 0.2)',
+                        borderColor: '#E67E22',
+                        pointBackgroundColor: '#E67E22',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#E67E22'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#eee' },
+                            grid: { color: '#eee' },
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // 2. IQ Bar Chart (Impact)
+            const iqCtx = document.getElementById('iqBarChart').getContext('2d');
+            window.iqChart = new Chart(iqCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Đọc sách', 'Học Nhạc cụ', 'Giải đố', 'Vận động', 'Ngủ đủ giấc'],
+                    datasets: [{
+                        label: 'Mức độ tác động lên IQ',
+                        data: [85, 90, 75, 60, 70],
+                        backgroundColor: '#2C3E50',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+
+            // 3. EQ Doughnut Chart (Components)
+            const eqCtx = document.getElementById('eqDoughnutChart').getContext('2d');
+            window.eqChart = new Chart(eqCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tự nhận thức', 'Quản lý bản thân', 'Nhận thức xã hội', 'Quản lý mối quan hệ'],
+                    datasets: [{
+                        data: [25, 25, 25, 25],
+                        backgroundColor: ['#3B82F6', '#60A5FA', '#93C5FD', '#BFDBFE'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' }
+                    }
+                }
+            });
+
+            // 4. AQ Scatter Chart (Simulated Data)
+            const aqCtx = document.getElementById('aqScatterChart').getContext('2d');
+            window.aqChart = new Chart(aqCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Mối tương quan AQ & Thành công',
+                        data: [
+                            {x: 2, y: 3}, {x: 3, y: 4}, {x: 4, y: 3.5}, {x: 5, y: 5},
+                            {x: 6, y: 6.5}, {x: 7, y: 6}, {x: 8, y: 8}, {x: 9, y: 9},
+                            {x: 8.5, y: 8.5}, {x: 6.5, y: 7}, {x: 4.5, y: 5}
+                        ],
+                        backgroundColor: '#EF4444'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { type: 'linear', position: 'bottom', title: { display: true, text: 'Chỉ số AQ' } },
+                        y: { title: { display: true, text: 'Chỉ số Thành công' } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Initial Renders
+            renderTrainingGrid();
+            updateFeedback();
+        });
+    </script>
+</body>
+</html>
